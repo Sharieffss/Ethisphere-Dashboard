@@ -1,0 +1,357 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.dash{padding:1rem 0}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px}
+.top-bar h1{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.top-bar p{font-size:12px;color:var(--color-text-secondary)}
+.badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500}
+.badge-info{background:var(--color-background-info);color:var(--color-text-info)}
+.tabs{display:flex;gap:4px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.25rem}
+.tab{font-size:13px;padding:6px 14px;border:none;background:none;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-0.5px}
+.tab.active{color:var(--color-text-primary);border-bottom:2px solid #0F6E56;font-weight:500}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:1.25rem}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.metric-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.metric-val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.metric-val.danger{color:#A32D2D}
+.metric-val.success{color:#3B6D11}
+.metric-val.warn{color:#854F0B}
+.filter-bar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+.filter-bar label{font-size:12px;color:var(--color-text-secondary)}
+.filter-bar select{font-size:12px;padding:4px 8px}
+table{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+th{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-align:left;padding:6px 8px;border-bottom:0.5px solid var(--color-border-tertiary);white-space:nowrap}
+td{padding:7px 8px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:hover td{background:var(--color-background-secondary)}
+.pill{display:inline-block;font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px}
+.pill-ok{background:#EAF3DE;color:#27500A}
+.pill-risk{background:#FAEEDA;color:#633806}
+.pill-late{background:#FCEBEB;color:#501313}
+.pill-done{background:#E1F5EE;color:#04342C}
+.pill-wait{background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary)}
+.risk-tag{display:inline-block;font-size:10px;padding:2px 6px;border-radius:3px;background:#FAEEDA;color:#633806}
+.section-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px}
+.tl-wrap{overflow-x:auto}
+.tl-grid{display:grid;gap:0}
+.tl-row{display:grid;grid-template-columns:140px 1fr;align-items:center;border-bottom:0.5px solid var(--color-border-tertiary);min-height:36px}
+.tl-label{font-size:11px;color:var(--color-text-secondary);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-track{position:relative;height:22px;background:var(--color-background-secondary);border-radius:3px;margin:0 4px}
+.tl-bar{position:absolute;height:100%;border-radius:3px;display:flex;align-items:center;padding:0 6px;font-size:10px;font-weight:500;color:white;white-space:nowrap;overflow:hidden}
+.tl-header{display:grid;grid-template-columns:140px 1fr;font-size:10px;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);padding:4px 0}
+.tl-months{display:flex;width:100%;padding:0 4px}
+.tl-month{flex:1;text-align:center}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:1.25rem}
+.chart-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px}
+.chart-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:10px}
+.risk-list{display:flex;flex-direction:column;gap:8px}
+.risk-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);border-left:3px solid}
+.risk-item.high{border-left-color:#E24B4A}
+.risk-item.med{border-left-color:#EF9F27}
+.risk-item.low{border-left-color:#1D9E75}
+.risk-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.ai-box{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:14px;margin-top:1.25rem}
+.ai-prompt{display:flex;gap:8px;margin-top:10px}
+.ai-prompt input{flex:1;font-size:13px;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.ai-prompt button{font-size:12px;padding:7px 14px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;color:var(--color-text-primary)}
+.ai-result{margin-top:10px;font-size:12px;color:var(--color-text-primary);line-height:1.6;padding:10px;background:var(--color-background-primary);border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);display:none}
+</style>
+<div class="dash">
+<div class="top-bar">
+  <div>
+    <h1>Ethisphere D&amp;S — Client Project Tracker</h1>
+    <p>AI-augmented project dashboard &middot; Built by Shabaz Ahmed Sharieff &middot; Q2 2025</p>
+  </div>
+  <span class="badge badge-info">Live Demo Build</span>
+</div>
+<div class="tabs">
+  <button class="tab active" onclick="showTab('overview')">Overview</button>
+  <button class="tab" onclick="showTab('timeline')">Project Timeline</button>
+  <button class="tab" onclick="showTab('risks')">Risk Flags</button>
+  <button class="tab" onclick="showTab('ai')">AI Meeting Notes</button>
+</div>
+
+<div id="tab-overview">
+<div class="metrics">
+  <div class="metric"><div class="metric-label">Active projects</div><div class="metric-val">24</div></div>
+  <div class="metric"><div class="metric-label">On-time rate</div><div class="metric-val success">87%</div></div>
+  <div class="metric"><div class="metric-label">At-risk flags</div><div class="metric-val warn">3</div></div>
+  <div class="metric"><div class="metric-label">Awaiting client</div><div class="metric-val">2</div></div>
+  <div class="metric"><div class="metric-label">Completed Q2</div><div class="metric-val success">2</div></div>
+  <div class="metric"><div class="metric-label">Avg days to close</div><div class="metric-val">47</div></div>
+</div>
+<div class="filter-bar">
+  <label>Filter:</label>
+  <select id="fProd" onchange="renderTable()"><option value="">All products</option><option>WMEC</option><option>Culture</option><option>Program</option><option>Code</option><option>Value Chain</option></select>
+  <select id="fStatus" onchange="renderTable()"><option value="">All statuses</option><option>On Track</option><option>At Risk</option><option>Awaiting Client</option><option>Completed</option></select>
+  <select id="fOwner" onchange="renderTable()"><option value="">All owners</option><option>Sharieff</option><option>Kristie</option><option>Jodie</option><option>Curtis</option></select>
+</div>
+<div style="overflow-x:auto">
+<table id="proj-table">
+<thead><tr>
+  <th style="width:15%">Client</th>
+  <th style="width:11%">Product</th>
+  <th style="width:13%">Phase</th>
+  <th style="width:9%">Deadline</th>
+  <th style="width:9%">PM Owner</th>
+  <th style="width:11%">Status</th>
+  <th style="width:9%">Risk</th>
+  <th style="width:23%">Next Action</th>
+</tr></thead>
+<tbody id="proj-tbody"></tbody>
+</table>
+</div>
+<div class="chart-row">
+  <div class="chart-card">
+    <div class="chart-title">Projects by product line</div>
+    <div style="position:relative;height:180px"><canvas id="c1"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Project status distribution</div>
+    <div style="position:relative;height:180px"><canvas id="c2"></canvas></div>
+  </div>
+</div>
+</div>
+
+<div id="tab-timeline" style="display:none">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem;flex-wrap:wrap">
+  <div class="section-title" style="margin:0">Client timeline:</div>
+  <select id="tlClient" onchange="renderTimeline()" style="font-size:12px;padding:4px 8px">
+    <option>Accenture PLC — WMEC</option>
+    <option>Marriott Intl — Culture</option>
+    <option>Aptiv PLC — Program</option>
+  </select>
+</div>
+<div class="tl-wrap">
+  <div class="tl-header">
+    <div></div>
+    <div class="tl-months" id="tl-months"></div>
+  </div>
+  <div class="tl-grid" id="tl-rows"></div>
+</div>
+<div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap;font-size:11px;color:var(--color-text-secondary)">
+  <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#1D9E75"></span>Completed</span>
+  <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#185FA5"></span>In progress</span>
+  <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#EF9F27"></span>At risk</span>
+  <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#B4B2A9"></span>Upcoming</span>
+</div>
+</div>
+
+<div id="tab-risks" style="display:none">
+<div class="section-title">Active risk flags &mdash; auto-generated by system</div>
+<div class="risk-list">
+  <div class="risk-item high">
+    <div class="risk-dot" style="background:#E24B4A"></div>
+    <div>
+      <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Aptiv PLC &mdash; Interview milestone overdue by 2 days</div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px">Triggered: client has not responded to scheduling request sent Apr 8. Recommended action: escalate to client CCO directly + flag Senior PM.</div>
+      <div style="margin-top:6px;display:flex;gap:6px">
+        <span class="pill pill-late">HIGH</span>
+        <span style="font-size:11px;color:var(--color-text-secondary)">Owner: Sharieff &middot; Program Assessment</span>
+      </div>
+    </div>
+  </div>
+  <div class="risk-item med">
+    <div class="risk-dot" style="background:#EF9F27"></div>
+    <div>
+      <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Cognizant &mdash; Report draft pending internal review &gt;5 days</div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px">Triggered: SME review started Apr 3, no feedback logged. May 1 delivery in jeopardy if not cleared by Apr 22. Recommended action: send SME reminder + block calendar for review call.</div>
+      <div style="margin-top:6px;display:flex;gap:6px">
+        <span class="pill pill-risk">MEDIUM</span>
+        <span style="font-size:11px;color:var(--color-text-secondary)">Owner: Jodie &middot; Code Assessment</span>
+      </div>
+    </div>
+  </div>
+  <div class="risk-item med">
+    <div class="risk-dot" style="background:#EF9F27"></div>
+    <div>
+      <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Marriott Intl &mdash; Survey participation below 40% threshold</div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px">Triggered: survey live 9 days, participation at 34% (target 60% by Apr 22). Recommended action: send Kristie the reminder email template for client comms push.</div>
+      <div style="margin-top:6px;display:flex;gap:6px">
+        <span class="pill pill-risk">MEDIUM</span>
+        <span style="font-size:11px;color:var(--color-text-secondary)">Owner: Kristie &middot; Culture Assessment</span>
+      </div>
+    </div>
+  </div>
+  <div class="risk-item low">
+    <div class="risk-dot" style="background:#1D9E75"></div>
+    <div>
+      <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Accenture PLC &mdash; Data checklist not yet acknowledged</div>
+      <div style="font-size:11px;color:var(--color-text-secondary);margin-top:3px">Triggered: data checklist sent Apr 9, no read receipt or acknowledgment within 72hrs. Deadline Apr 15. Low urgency — auto-reminder sent. No PM action needed yet.</div>
+      <div style="margin-top:6px;display:flex;gap:6px">
+        <span class="pill pill-ok">MONITORING</span>
+        <span style="font-size:11px;color:var(--color-text-secondary)">Owner: Sharieff &middot; WMEC</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="tab-ai" style="display:none">
+<div class="section-title">AI-assisted meeting documentation</div>
+<p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:1rem">Paste meeting transcript or notes below. The AI will extract a clean summary, decisions, and action items — saving 30–45 min of manual PM documentation time per call.</p>
+<div class="ai-box">
+  <div style="font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px">Sample: Accenture WMEC Kickoff Notes</div>
+  <textarea id="ai-input" style="width:100%;height:110px;font-size:12px;padding:8px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);resize:vertical" placeholder="Paste raw meeting notes here...">Call with Sarah Chen (Accenture CCO) and Mark Rivera (VP Ethics). Discussed WMEC data submission process. Sarah mentioned their data team is stretched this quarter and may need a 3-day extension on the April 15 deadline. Mark confirmed they have all the policy documents ready but need help formatting for the portal. Agreed that Sharieff will send a detailed portal guide by EOD tomorrow. Sarah will loop in data team lead James Park. Extension request to be formally flagged to Senior PM. Next call April 19.</textarea>
+  <div class="ai-prompt">
+    <input id="ai-q" type="text" placeholder="Ask a follow-up (e.g. 'Draft a follow-up email to Sarah')" />
+    <button onclick="aiAction()">Generate ↗</button>
+  </div>
+  <div id="ai-result" class="ai-result"></div>
+  <button onclick="summarizeNotes()" style="margin-top:10px;font-size:12px;padding:7px 16px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;color:var(--color-text-primary)">Summarize &amp; extract actions ↗</button>
+</div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const projects=[
+  {client:"Accenture PLC",product:"WMEC",phase:"Assessment",deadline:"Apr 15",owner:"Sharieff",status:"On Track",risk:"—",action:"Send portal guide to client",region:"North America"},
+  {client:"Marriott Intl",product:"Culture",phase:"Survey Live",deadline:"Apr 22",owner:"Kristie",status:"At Risk",risk:"Participation",action:"Monitor + send reminder",region:"North America"},
+  {client:"Aptiv PLC",product:"Program",phase:"Interview",deadline:"Apr 10",owner:"Sharieff",status:"At Risk",risk:"Delay",action:"Escalate to client CCO",region:"Europe"},
+  {client:"Cognizant",product:"Code",phase:"Report Draft",deadline:"May 1",owner:"Jodie",status:"Awaiting Client",risk:"SME review",action:"Proofread draft",region:"Asia"},
+  {client:"CBRE Group",product:"Value Chain",phase:"Onboarding",deadline:"May 8",owner:"Sharieff",status:"On Track",risk:"—",action:"Schedule kickoff call",region:"North America"},
+  {client:"Bosch GmbH",product:"Culture",phase:"Survey Setup",deadline:"May 3",owner:"Curtis",status:"On Track",risk:"—",action:"Upload survey instrument",region:"Europe"},
+  {client:"LG Electronics",product:"WMEC",phase:"Data Collection",deadline:"Apr 28",owner:"Sharieff",status:"On Track",risk:"—",action:"Chase data portal login",region:"Asia"},
+  {client:"Hasbro Inc.",product:"Code",phase:"Onboarding",deadline:"May 15",owner:"Kristie",status:"On Track",risk:"—",action:"Send onboarding checklist",region:"North America"},
+  {client:"Ecolab Inc.",product:"Program",phase:"Interviews",deadline:"May 6",owner:"Jodie",status:"On Track",risk:"—",action:"Confirm interview panel",region:"North America"},
+  {client:"Cisco Systems",product:"WMEC",phase:"Completed",deadline:"Mar 31",owner:"Sharieff",status:"Completed",risk:"—",action:"Archive & close project",region:"North America"},
+];
+
+const statusClass={
+  "On Track":"pill-ok","At Risk":"pill-risk","Awaiting Client":"pill-wait","Completed":"pill-done"
+};
+
+function renderTable(){
+  const fp=document.getElementById("fProd").value;
+  const fs=document.getElementById("fStatus").value;
+  const fo=document.getElementById("fOwner").value;
+  const tb=document.getElementById("proj-tbody");
+  tb.innerHTML="";
+  const filtered=projects.filter(p=>
+    (!fp||p.product===fp)&&(!fs||p.status===fs)&&(!fo||p.owner===fo)
+  );
+  if(!filtered.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--color-text-secondary);padding:20px">No projects match filters</td></tr>';return;}
+  filtered.forEach(p=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td title="${p.client}">${p.client}</td><td>${p.product}</td><td>${p.phase}</td><td>${p.deadline}</td><td>${p.owner}</td><td><span class="pill ${statusClass[p.status]||''}">${p.status}</span></td><td>${p.risk!=="—"?`<span class="risk-tag">${p.risk}</span>`:p.risk}</td><td title="${p.action}">${p.action}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function showTab(t){
+  ["overview","timeline","risks","ai"].forEach(id=>{
+    document.getElementById("tab-"+id).style.display=id===t?"block":"none";
+  });
+  document.querySelectorAll(".tab").forEach((el,i)=>{
+    el.classList.toggle("active",["overview","timeline","risks","ai"][i]===t);
+  });
+  if(t==="timeline")renderTimeline();
+}
+
+const timelines={
+  "Accenture PLC — WMEC":[
+    {name:"Client kickoff",start:0,dur:7,color:"#1D9E75",status:"done"},
+    {name:"Data checklist sent",start:14,dur:10,color:"#1D9E75",status:"done"},
+    {name:"SME interview scheduling",start:25,dur:8,color:"#1D9E75",status:"done"},
+    {name:"Assessment data collection",start:33,dur:15,color:"#185FA5",status:"active"},
+    {name:"Preliminary findings",start:48,dur:12,color:"#EF9F27",status:"risk"},
+    {name:"Final report draft",start:60,dur:14,color:"#B4B2A9",status:"upcoming"},
+    {name:"Client debrief call",start:74,dur:4,color:"#B4B2A9",status:"upcoming"},
+  ],
+  "Marriott Intl — Culture":[
+    {name:"Survey design finalized",start:0,dur:10,color:"#1D9E75",status:"done"},
+    {name:"Platform setup",start:10,dur:7,color:"#1D9E75",status:"done"},
+    {name:"Survey live period",start:17,dur:30,color:"#EF9F27",status:"risk"},
+    {name:"Participation analysis",start:47,dur:10,color:"#B4B2A9",status:"upcoming"},
+    {name:"Results delivery",start:57,dur:7,color:"#B4B2A9",status:"upcoming"},
+  ],
+  "Aptiv PLC — Program":[
+    {name:"Onboarding & intake",start:0,dur:10,color:"#1D9E75",status:"done"},
+    {name:"Document review",start:10,dur:14,color:"#1D9E75",status:"done"},
+    {name:"Leadership interviews",start:24,dur:14,color:"#E24B4A",status:"late"},
+    {name:"Assessment scoring",start:38,dur:12,color:"#B4B2A9",status:"upcoming"},
+    {name:"Report & recommendations",start:50,dur:14,color:"#B4B2A9",status:"upcoming"},
+  ],
+};
+
+function renderTimeline(){
+  const key=document.getElementById("tlClient").value;
+  const data=timelines[key];
+  const months=["Mar","Apr","May","Jun"];
+  const mDiv=document.getElementById("tl-months");
+  mDiv.innerHTML=months.map(m=>`<div class="tl-month">${m}</div>`).join("");
+  const total=90;
+  const rows=document.getElementById("tl-rows");
+  rows.innerHTML="";
+  data.forEach(m=>{
+    const row=document.createElement("div");
+    row.className="tl-row";
+    const left=Math.round(m.start/total*100);
+    const width=Math.round(m.dur/total*100);
+    row.innerHTML=`<div class="tl-label" title="${m.name}">${m.name}</div>
+      <div style="flex:1;padding:6px 4px">
+        <div class="tl-track">
+          <div class="tl-bar" style="left:${left}%;width:${width}%;background:${m.color}">${m.dur}d</div>
+        </div>
+      </div>`;
+    rows.appendChild(row);
+  });
+}
+
+function aiAction(){
+  const q=document.getElementById("ai-q").value.trim();
+  if(!q)return;
+  const r=document.getElementById("ai-result");
+  r.style.display="block";
+  r.textContent="Generating...";
+  setTimeout(()=>{
+    if(q.toLowerCase().includes("email")||q.toLowerCase().includes("follow")){
+      r.innerHTML=`<strong>Draft follow-up email — Sarah Chen, Accenture</strong><br><br>
+Subject: WMEC Data Submission — Portal Guide &amp; Extension Request<br><br>
+Hi Sarah,<br><br>
+Thank you for the productive kickoff call today. It was great connecting with you and Mark.<br><br>
+As discussed, I'll have the detailed portal submission guide over to you by end of day. Please loop in James Park when you're ready to begin the data upload — happy to schedule a walkthrough session if helpful.<br><br>
+Regarding the potential April 15 deadline extension: I've flagged this internally and will follow up shortly with confirmation. I'll make sure any adjustment is reflected in your project plan with plenty of notice.<br><br>
+Our next check-in is scheduled for April 19. Please don't hesitate to reach out before then if anything comes up.<br><br>
+Best regards,<br>Sharieff<br>Associate Project Manager, Ethisphere`;
+    } else {
+      r.innerHTML=`<strong>AI Response:</strong> Based on the meeting notes, here are key follow-ups: (1) Send portal guide to Sarah Chen by EOD, (2) Flag extension request to Senior PM, (3) Add James Park as contact, (4) Confirm April 19 call. Would you like me to draft the follow-up email?`;
+    }
+  },900);
+}
+
+function summarizeNotes(){
+  const r=document.getElementById("ai-result");
+  r.style.display="block";
+  r.textContent="Processing...";
+  setTimeout(()=>{
+    r.innerHTML=`<strong>Meeting Summary — Accenture WMEC Kickoff</strong><br>
+<span style="color:var(--color-text-secondary)">Participants: Sarah Chen (CCO), Mark Rivera (VP Ethics), Sharieff (PM)</span><br><br>
+<strong>Key Decisions</strong><br>
+&bull; Client data team stretched — informal 3-day extension request under review<br>
+&bull; Policy documents confirmed ready; formatting support needed for portal<br><br>
+<strong>Action Items</strong><br>
+&bull; <strong>[Sharieff]</strong> Send detailed portal submission guide — <em>Due: EOD today</em><br>
+&bull; <strong>[Sharieff]</strong> Formally flag extension request to Senior PM — <em>Due: today</em><br>
+&bull; <strong>[Sarah Chen]</strong> Loop in James Park (data team lead) — <em>Due: Apr 12</em><br><br>
+<strong>Next Steps</strong><br>
+Follow-up call: April 19 &bull; Current deadline: April 15 (extension pending)`;
+  },800);
+}
+
+renderTable();
+
+new Chart(document.getElementById("c1"),{
+  type:"bar",
+  data:{labels:["WMEC","Culture","Program","Code","Value Chain"],datasets:[{label:"Projects",data:[6,5,5,5,3],backgroundColor:["#1D9E75","#185FA5","#BA7517","#3B6D11","#534AB7"]}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:"rgba(0,0,0,0.04)"},ticks:{stepSize:2,font:{size:10}}}}}
+});
+
+new Chart(document.getElementById("c2"),{
+  type:"doughnut",
+  data:{labels:["On Track","At Risk","Awaiting Client","Completed"],datasets:[{data:[19,3,2,2],backgroundColor:["#1D9E75","#EF9F27","#888780","#185FA5"],borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{boxWidth:10,font:{size:10},padding:10}}},cutout:"65%"}
+});
+</script>
